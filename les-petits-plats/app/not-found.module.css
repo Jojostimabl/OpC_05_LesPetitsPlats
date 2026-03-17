@@ -1,0 +1,75 @@
+.page {
+  width: min(100% - 32px, 1280px);
+  margin: 0 auto;
+  padding-top: 8px;
+}
+
+.hero {
+  min-height: 734px;
+  padding: 42px 52px 72px;
+  display: flex;
+  flex-direction: column;
+  background:
+    linear-gradient(180deg, rgba(12, 12, 12, 0.58) 0%, rgba(12, 12, 12, 0.72) 100%),
+    url("/json-recipes/Recette11.jpg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.logoLink {
+  align-self: flex-start;
+  display: inline-flex;
+  width: clamp(180px, 18vw, 220px);
+}
+
+.logo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  place-items: center;
+  text-align: center;
+}
+
+.code {
+  color: #ffd15b;
+  font-size: 70px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.text {
+  margin-top: 28px;
+  color: #ffffff;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+@media (max-width: 768px) {
+  .page {
+    width: min(100% - 20px, 1280px);
+    padding-top: 0;
+  }
+
+  .hero {
+    min-height: 520px;
+    padding: 28px 20px 40px;
+  }
+
+  .logoLink {
+    width: 164px;
+  }
+
+  .text {
+    margin-top: 18px;
+    font-size: 1.8rem;
+  }
+}

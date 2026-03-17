@@ -1,0 +1,31 @@
+.footer {
+    width: min(100% - 32px, 1280px);
+    min-height: 122px;
+    margin: 0px auto 0;
+    padding: 24px 32px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #000000;
+}
+
+.copy {
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .footer {
+        width: min(100% - 20px, 1280px);
+        min-height: 96px;
+        margin-top: 00px;
+        padding: 20px;
+    }
+
+    .copy {
+        font-size: 0.95rem;
+    }
+}

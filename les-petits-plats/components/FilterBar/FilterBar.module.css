@@ -1,0 +1,153 @@
+.toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.filterGroup {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 195px;
+  gap: 12px;
+}
+
+.inputWrapper {
+  position: relative;
+  width: 195px;
+}
+
+.filterInput {
+  width: 195px;
+  height: 56px;
+  padding: 0 40px 0 18px;
+  border: 1px solid #d9d9d9;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #1b1b1b;
+  font: inherit;
+  font-weight: 500;
+}
+
+.filterInput::placeholder {
+  color: #1b1b1b;
+  opacity: 1;
+}
+
+.inputChevron {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #6a6a6a;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.inputChevron:focus-visible {
+  outline: 2px solid #ffd15b;
+  outline-offset: 2px;
+}
+
+.optionsList {
+  width: 195px;
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
+.optionButton {
+  width: 100%;
+  border: 0;
+  padding: 10px 16px;
+  background: transparent;
+  color: #1b1b1b;
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.optionButton:hover {
+  background: #f4f4f4;
+}
+
+.tagsColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 195px;
+  gap: 10px;
+}
+
+.count {
+  color: #1b1b1b;
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-transform: lowercase;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 195px;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: #ffd15b;
+  color: #1b1b1b;
+}
+
+.tagRemove {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 28px;
+  }
+
+  .filters {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .filterGroup,
+  .inputWrapper,
+  .filterInput,
+  .optionsList,
+  .tagsColumn,
+  .tag {
+    width: 100%;
+  }
+}
