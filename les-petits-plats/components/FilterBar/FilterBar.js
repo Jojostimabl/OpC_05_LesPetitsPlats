@@ -1,15 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearch } from "../SearchProvider/SearchProvider";
 import styles from "./FilterBar.module.css";
-
-const normalizeFilterValue = (value) =>
-  (value ?? "")
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+import {
+  capitalizeValue,
+  getUniqueOptions,
+  normalizeValue,
+  recipeMatchesMainSearch,
+} from "@/lib/recipeSearch";
 
 export default function FilterBar({
   data,
@@ -28,56 +27,57 @@ export default function FilterBar({
   const [applianceQuery, setApplianceQuery] = useState("");
   const [ustensilQuery, setUstensilQuery] = useState("");
   const [openField, setOpenField] = useState(null);
+  const filtersRef = useRef(null);
 
   const { searchInput } = useSearch();
-  const globalQuery = normalizeFilterValue(searchInput);
+  const globalQuery = normalizeValue(searchInput);
 
-  const capitalize = (value) => value.charAt(0).toUpperCase() + value.slice(1);
+  useEffect(() => {
+    const handlePointerDown = (event) => {
+      if (!filtersRef.current?.contains(event.target)) {
+        setOpenField(null);
+      }
+    };
 
-  const matchesGlobalSearch = (recipe) => {
-    if (globalQuery.length < 3 ) return true;
+    document.addEventListener("pointerdown", handlePointerDown);
 
-    return (
-      normalizeFilterValue(recipe.name).includes(globalQuery) ||
-      normalizeFilterValue(recipe.description).includes(globalQuery) ||
-        recipe.ingredients.some((item) =>
-      normalizeFilterValue(item.ingredient).includes(globalQuery)
-    ));
-  };
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, []);
 
-  const availableRecipes = data.filter(matchesGlobalSearch);
+  const availableRecipes =
+    globalQuery.length > 2
+      ? data.filter((recipe) => recipeMatchesMainSearch(recipe, globalQuery))
+      : data;
 
-  const ingredientOptions = [...new Set(
-    availableRecipes.flatMap((recipe) =>
-      recipe.ingredients.map((elt) => normalizeFilterValue(elt.ingredient))
-    ),
-  )]
-    .filter((ing) => !selectedIngredients.includes(ing))
-    .sort((a, b) => a.localeCompare(b, "fr"));
+  const ingredientOptions = getUniqueOptions(
+    availableRecipes,
+    (recipe) => recipe.ingredients.map((item) => normalizeValue(item.ingredient)),
+    selectedIngredients
+  );
 
-  const applianceOptions = [...new Set(
-    availableRecipes.map((elt) => normalizeFilterValue(elt.appliance)),
-  )]
-    .filter((appl) => !selectedAppliance.includes(appl))
-    .sort((a, b) => a.localeCompare(b, "fr"));
+  const applianceOptions = getUniqueOptions(
+    availableRecipes,
+    (recipe) => [normalizeValue(recipe.appliance)],
+    selectedAppliance
+  );
 
-  const ustensilOptions = [...new Set(
-    availableRecipes.flatMap((recipe) =>
-      recipe.ustensils.map((elt) => normalizeFilterValue(elt))
-    ),
-  )]
-    .filter((ust) => !selectedUstensils.includes(ust))
-    .sort((a, b) => a.localeCompare(b, "fr"));
+  const ustensilOptions = getUniqueOptions(
+    availableRecipes,
+    (recipe) => recipe.ustensils.map((item) => normalizeValue(item)),
+    selectedUstensils
+  );
 
   const getFilteredOptions = (options, query) => {
-    const normalizedQuery = normalizeFilterValue(query);
+    const normalizedQuery = normalizeValue(query);
 
     if (!normalizedQuery) {
       return options;
     }
 
     return options.filter((option) =>
-      normalizeFilterValue(option).includes(normalizedQuery)
+      normalizeValue(option).includes(normalizedQuery)
     );
   };
 
@@ -86,11 +86,11 @@ export default function FilterBar({
       <div className={styles.tagsColumn}>
         {values.map((value) => (
           <span key={value} className={styles.tag}>
-            <span>{capitalize(value)}</span>
+            <span>{capitalizeValue(value)}</span>
             <button
               type="button"
               className={styles.tagRemove}
-              aria-label={`Supprimer le filtre ${capitalize(value)}`}
+              aria-label={`Supprimer le filtre ${capitalizeValue(value)}`}
               onClick={() => removeHandler(value)}
             >
               &times;
@@ -115,7 +115,7 @@ export default function FilterBar({
     const isOpen = openField === fieldKey;
 
     return (
-      <div className={styles.filterGroup}>
+      <div key={fieldKey} className={styles.filterGroup}>
         <div className={styles.inputWrapper}>
           <input
             type="text"
@@ -160,7 +160,7 @@ export default function FilterBar({
                     setOpenField(fieldKey);
                   }}
                 >
-                  {capitalize(option)}
+                  {capitalizeValue(option)}
                 </button>
               </li>
             ))}
@@ -174,39 +174,39 @@ export default function FilterBar({
 
   return (
     <div className={styles.toolbar}>
-      <div className={styles.filters}>
-        {renderFilterField({
-          fieldKey: "ingredients",
-          label: "Ingredients",
-          query: ingredientQuery,
-          setQuery: setIngredientQuery,
-          options: ingredientOptions,
-          addHandler: onAddIngredient,
-          selectedValues: selectedIngredients,
-          removeHandler: onRemoveIngredient,
-        })}
-
-        {renderFilterField({
-          fieldKey: "appliances",
-          label: "Appareils",
-          query: applianceQuery,
-          setQuery: setApplianceQuery,
-          options: applianceOptions,
-          addHandler: onAddAppliance,
-          selectedValues: selectedAppliance,
-          removeHandler: onRemoveAppliance,
-        })}
-
-        {renderFilterField({
-          fieldKey: "ustensils",
-          label: "Ustensiles",
-          query: ustensilQuery,
-          setQuery: setUstensilQuery,
-          options: ustensilOptions,
-          addHandler: onAddUstensil,
-          selectedValues: selectedUstensils,
-          removeHandler: onRemoveUstensil,
-        })}
+      <div className={styles.filters} ref={filtersRef}>
+        {[
+          {
+            fieldKey: "ingredients",
+            label: "Ingredients",
+            query: ingredientQuery,
+            setQuery: setIngredientQuery,
+            options: ingredientOptions,
+            addHandler: onAddIngredient,
+            selectedValues: selectedIngredients,
+            removeHandler: onRemoveIngredient,
+          },
+          {
+            fieldKey: "appliances",
+            label: "Appareils",
+            query: applianceQuery,
+            setQuery: setApplianceQuery,
+            options: applianceOptions,
+            addHandler: onAddAppliance,
+            selectedValues: selectedAppliance,
+            removeHandler: onRemoveAppliance,
+          },
+          {
+            fieldKey: "ustensils",
+            label: "Ustensiles",
+            query: ustensilQuery,
+            setQuery: setUstensilQuery,
+            options: ustensilOptions,
+            addHandler: onAddUstensil,
+            selectedValues: selectedUstensils,
+            removeHandler: onRemoveUstensil,
+          },
+        ].map(renderFilterField)}
       </div>
 
       <p className={styles.count}>{recipeNumber} recettes</p>

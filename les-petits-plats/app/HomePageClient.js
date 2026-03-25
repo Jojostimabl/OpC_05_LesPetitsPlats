@@ -1,65 +1,37 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import styles from "./page.module.css";
 import RecipeCard from "@/components/RecipeCard/RecipeCard";
 import FilterBar from "@/components/FilterBar/FilterBar";
 import { useSearch } from "@/components/SearchProvider/SearchProvider";
 import data from "@/data/recipes.json";
+import {
+  normalizeValue,
+  parseListParam,
+  recipeMatchesMainSearch,
+} from "@/lib/recipeSearch";
 
-const normalizeValue = (value) =>
-  (value ?? "")
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-
-const getParamValue = (value) => {
-  if (Array.isArray(value)) {
-    return value.join(",");
-  }
-
-  return value ?? "";
-};
-
-const parseListParam = (value) =>
-  getParamValue(value)
-    .split(",")
-    .filter(Boolean)
-    .map(normalizeValue);
-
-export default function HomePageClient({ initialSearchParams }) {
-  const ingredientParam = getParamValue(initialSearchParams?.ingredients);
-  const applianceParam = getParamValue(initialSearchParams?.appliances);
-  const ustensilParam = getParamValue(initialSearchParams?.ustensils);
-
-  const [selectedIngredients, setSelectedIngredients] = useState(() =>
-    parseListParam(ingredientParam)
-  );
-  const [selectedAppliance, setSelectedAppliance] = useState(() =>
-    parseListParam(applianceParam)
-  );
-  const [selectedUstensils, setSelectedUstensils] = useState(() =>
-    parseListParam(ustensilParam)
-  );
-
+export default function HomePageClient() {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { searchQuery } = useSearch();
 
-  useEffect(() => {
-    setSelectedIngredients(parseListParam(ingredientParam));
-  }, [ingredientParam]);
-
-  useEffect(() => {
-    setSelectedAppliance(parseListParam(applianceParam));
-  }, [applianceParam]);
-
-  useEffect(() => {
-    setSelectedUstensils(parseListParam(ustensilParam));
-  }, [ustensilParam]);
+  const selectedIngredients = useMemo(
+    () => parseListParam(searchParams.get("ingredients")),
+    [searchParams]
+  );
+  const selectedAppliance = useMemo(
+    () => parseListParam(searchParams.get("appliances")),
+    [searchParams]
+  );
+  const selectedUstensils = useMemo(
+    () => parseListParam(searchParams.get("ustensils")),
+    [searchParams]
+  );
 
   const updateUrl = ({
     ingredients = selectedIngredients,
@@ -76,55 +48,43 @@ export default function HomePageClient({ initialSearchParams }) {
     router.replace(query ? `${pathname}?${query}` : pathname);
   };
 
-  const handleAddIngredient = (value) => {
+  const addFilterValue = (selectedValues, key, value) => {
     const normalizedValue = normalizeValue(value);
-    const next = selectedIngredients.includes(normalizedValue)
-      ? selectedIngredients
-      : [...selectedIngredients, normalizedValue];
+    const next = selectedValues.includes(normalizedValue)
+      ? selectedValues
+      : [...selectedValues, normalizedValue];
 
-    setSelectedIngredients(next);
-    updateUrl({ ingredients: next });
+    updateUrl({ [key]: next });
+  };
+
+  const removeFilterValue = (selectedValues, key, value) => {
+    const next = selectedValues.filter((item) => item !== value);
+
+    updateUrl({ [key]: next });
+  };
+
+  const handleAddIngredient = (value) => {
+    addFilterValue(selectedIngredients, "ingredients", value);
   };
 
   const handleRemoveIngredient = (value) => {
-    const next = selectedIngredients.filter((item) => item !== value);
-
-    setSelectedIngredients(next);
-    updateUrl({ ingredients: next });
+    removeFilterValue(selectedIngredients, "ingredients", value);
   };
 
   const handleAddAppliance = (value) => {
-    const normalizedValue = normalizeValue(value);
-    const next = selectedAppliance.includes(normalizedValue)
-      ? selectedAppliance
-      : [...selectedAppliance, normalizedValue];
-
-    setSelectedAppliance(next);
-    updateUrl({ appliances: next });
+    addFilterValue(selectedAppliance, "appliances", value);
   };
 
   const handleRemoveAppliance = (value) => {
-    const next = selectedAppliance.filter((item) => item !== value);
-
-    setSelectedAppliance(next);
-    updateUrl({ appliances: next });
+    removeFilterValue(selectedAppliance, "appliances", value);
   };
 
   const handleAddUstensil = (value) => {
-    const normalizedValue = normalizeValue(value);
-    const next = selectedUstensils.includes(normalizedValue)
-      ? selectedUstensils
-      : [...selectedUstensils, normalizedValue];
-
-    setSelectedUstensils(next);
-    updateUrl({ ustensils: next });
+    addFilterValue(selectedUstensils, "ustensils", value);
   };
 
   const handleRemoveUstensil = (value) => {
-    const next = selectedUstensils.filter((item) => item !== value);
-
-    setSelectedUstensils(next);
-    updateUrl({ ustensils: next });
+    removeFilterValue(selectedUstensils, "ustensils", value);
   };
 
   const normalizedQuery = normalizeValue(searchQuery);
@@ -148,19 +108,13 @@ export default function HomePageClient({ initialSearchParams }) {
       recipeUstensils.includes(ustensil)
     );
 
-    const matchesSearch =
-      normalizedQuery === "" ||
-      normalizeValue(recipe.name).includes(normalizedQuery) ||
-      normalizeValue(recipe.description).includes(normalizedQuery) ||
-      recipe.ingredients.some((item) =>
-        normalizeValue(item.ingredient).includes(normalizedQuery)
-      );
-
     return (
       matchesIngredients &&
       matchesAppliance &&
       matchesUstensils &&
-      (normalizedQuery.length > 2 ? matchesSearch : true)
+      (normalizedQuery.length > 2
+        ? recipeMatchesMainSearch(recipe, normalizedQuery)
+        : true)
     );
   });
 

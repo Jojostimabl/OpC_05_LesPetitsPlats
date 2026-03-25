@@ -1,34 +1,34 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 const SearchContext = createContext(null);
 
-export function SearchProvider({children}){
-    const [searchInput, setSearchInput] = useState("");
-    const [searchQuery, setSearchQuery] = useState("");
+export function SearchProvider({ children }) {
+  const [searchInput, setSearchInput] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
 
-    useEffect(() => {
-        const timer = window.setTimeout(() => {
-            setSearchQuery(searchInput);
-        }, 300);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setSearchQuery(searchInput);
+    }, 300);
 
-        return () => window.clearTimeout(timer);
-    }, [searchInput]);
+    return () => window.clearTimeout(timer);
+  }, [searchInput]);
 
-    return (
-        <SearchContext.Provider value={{ searchInput, searchQuery, setSearchInput}}>
-            {children}
-        </SearchContext.Provider>
-    );
+  return (
+    <SearchContext.Provider value={{ searchInput, searchQuery, setSearchInput }}>
+      {children}
+    </SearchContext.Provider>
+  );
 }
 
 export function useSearch() {
-    const context = useContext(SearchContext);
+  const context = useContext(SearchContext);
 
-    if (!context){
-        throw new Error("useSearch must be used inside SearchProvider")
-    }
+  if (!context) {
+    throw new Error("useSearch must be used inside SearchProvider");
+  }
 
-    return context;
+  return context;
 }
